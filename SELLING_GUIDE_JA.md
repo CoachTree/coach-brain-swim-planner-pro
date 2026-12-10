@@ -22,9 +22,9 @@
 
 ## 現在の販売内容
 
-[Coach Brain Pro · Founding Coach Lifetime](https://coachtree.gumroad.com/l/coach-brain-pro) を、先着10名のFounding Coach向けに販売しています。
+[Coach Brain Pro · Founding Coach Lifetime](https://coachtree.gumroad.com/l/coach-brain-pro) をGumroadで販売しています。
 
-- 価格: US$19、1回払いの買い切り
+- 価格: US$39、1回払いの買い切り
 - 利用期間: Lifetime Access（継続課金なし）
 - 販売状況と最終的な決済額: Gumroadで確認
 - 有効化: 購入時と同じメールアドレスでサインインし、購入記録の確認後にProを有効化

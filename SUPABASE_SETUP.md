@@ -24,9 +24,8 @@ After the workflow update is pushed, GitHub Pages builds the site with these val
 
 ## 3. Founding Coach purchase activation
 
-The current Gumroad offer is US$19 for lifetime access, one payment with no
-subscription, available to the first 10 Founding Coaches. Check availability
-and the final checkout total on [Gumroad](https://coachtree.gumroad.com/l/coach-brain-pro).
+The current Gumroad offer is US$39 for lifetime access, one payment with no
+subscription. Check the final checkout total on [Gumroad](https://coachtree.gumroad.com/l/coach-brain-pro).
 
 Until automated Gumroad webhooks are added, use a careful manual activation step:
 
