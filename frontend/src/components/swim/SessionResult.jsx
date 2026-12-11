@@ -3,7 +3,6 @@ import { toast } from "sonner";
 import {
   Copy,
   FileDown,
-  Share2,
   Pencil,
   Check,
   RotateCcw,
@@ -17,7 +16,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Favourites, SavedSessions } from "@/lib/localStore";
 import JournalPanel from "@/components/swim/JournalPanel";
-import { encodeShare, SHARE_TTL_DAYS } from "@/lib/shareLink";
 
 import {
   readSessionDocument,
@@ -240,14 +238,12 @@ export default function SessionResult({
   onRecordResults,
   profile = {},
   readOnly = false,
-  hideShare = false,
   defaultFavouriteId = null,
   isPro = true,
   favouriteStore = Favourites,
   sessionStore = SavedSessions,
 }) {
   const [editing, setEditingState] = useState(false);
-  const [sharing, setSharing] = useState(false);
   const [favouriteId, setFavouriteId] = useState(defaultFavouriteId);
   const [favouritePending, setFavouritePending] = useState(false);
   const favouriteInFlight = useRef(false);
@@ -284,26 +280,6 @@ export default function SessionResult({
   const handleReset = () => {
     onReset?.();
     toast.success("Reset to original version");
-  };
-
-  const handleShare = async () => {
-    setSharing(true);
-    try {
-      const encoded = encodeShare({ session, profile });
-      const url = `${window.location.origin}${window.location.pathname}#/s?data=${encoded}`;
-      try {
-        await navigator.clipboard.writeText(url);
-        toast.success("Copied share link", {
-          description: `Expires in ${SHARE_TTL_DAYS} days`,
-        });
-      } catch {
-        toast.success(`Share link ready: ${url}`);
-      }
-    } catch (e) {
-      toast.error("Could not create share link");
-    } finally {
-      setSharing(false);
-    }
   };
 
   const handleFavourite = async () => {
@@ -499,17 +475,6 @@ export default function SessionResult({
               className="h-11 rounded-sm bg-white/10 hover:bg-white/20 text-white border border-white/30 font-display font-bold tracking-wide"
             >
               <RotateCcw className="h-4 w-4 mr-2" /> Reset
-            </Button>
-          )}
-          {!readOnly && isPro && !hideShare && (
-            <Button
-              onClick={handleShare}
-              disabled={sharing}
-              data-testid="share-button"
-              className="h-11 rounded-sm bg-white/10 hover:bg-white/20 text-white border border-white/30 font-display font-bold tracking-wide disabled:opacity-60"
-            >
-              <Share2 className="h-4 w-4 mr-2" />
-              {sharing ? "Sharing…" : "Share"}
             </Button>
           )}
           {isPro && <Button onClick={() => exportPdf(session, profile)} data-testid="export-pdf-button" className="h-11 rounded-sm bg-white text-[#003366] hover:bg-[#F1F5F9] font-display font-bold tracking-wide"><FileDown className="h-4 w-4 mr-2" /> Export PDF</Button>}

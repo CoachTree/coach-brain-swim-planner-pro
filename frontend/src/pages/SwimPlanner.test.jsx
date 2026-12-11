@@ -10,7 +10,6 @@ import { toast } from "sonner";
 import SwimPlanner from "./SwimPlanner";
 import { generateSession } from "@/lib/sessionGenerator";
 import { Athletes, SavedSessions, Favourites } from "@/lib/localStore";
-import { decodeShare } from "@/lib/shareLink";
 import * as draftLifecycle from "@/lib/sessionDraft";
 
 jest.mock("sonner", () => ({ toast: { success: jest.fn(), error: jest.fn(), info: jest.fn() } }));
@@ -90,7 +89,7 @@ test.each(["Community", "Coach Library", "Session History", "Athletes", "Season 
   expect(dirty()).toBe("true"); expect(revision()).toBe(rev);
 });
 
-test.each(["m", "yd"])("%s workout keeps athlete, unit, pool and metadata in Save/Copy/PDF/Share after next-form changes", async unit => {
+test.each(["m", "yd"])("%s workout keeps athlete, unit, pool and metadata in Save/Copy/PDF with sharing paused after next-form changes", async unit => {
   await change("session-athlete-select", "a"); await click(`unit-toggle-${unit}`); await click("pool-type-tile-25");
   await click("equipment-tile-fins"); await generate(); await editedLine();
   await click(`unit-toggle-${unit === "m" ? "yd" : "m"}`); await click("pool-type-tile-50");
@@ -107,9 +106,8 @@ test.each(["m", "yd"])("%s workout keeps athlete, unit, pool and metadata in Sav
   expect(copy).toContain(`Total: 3000 ${unit}`); expect(copy).toContain(`Goal: endurance | Intensity: easy | Pool: 25${unit === "m" ? "m" : "y"}`); expect(copy).toContain("Coach revised work");
   await click("export-pdf-button"); const texts = pdf.text.mock.calls.map(c => c[0]);
   expect(texts).toContain("Athlete: Athlete A"); expect(texts).toContain(`Total distance: 3000 ${unit}`); expect(texts).toContain("Coach revised work");
-  await click("share-button"); const link = navigator.clipboard.writeText.mock.calls.at(-1)[0];
-  const payload = decodeShare(new URLSearchParams(link.split("?")[1]).get("data"));
-  expect(payload.profile).toEqual(saved.profile); expect(payload.session).toEqual(saved.session);
+  expect(query("share-button")).toBeNull();
+  expect(navigator.clipboard.writeText).toHaveBeenCalledTimes(1);
   await click("favourite-button"); expect(Favourites.list()[0].profile).toEqual(saved.profile);
   await tab("Community"); await tab("Session Builder"); expect(query("favourite-button").textContent).toBe("Saved");
   await click("favourite-button"); expect(Favourites.list()).toHaveLength(0);
@@ -214,7 +212,7 @@ async function confirmPerformance(count = "1") {
   await change("performance-count", count); await change("performance-distance", "100");
   await click("performance-confirmed"); await click("performance-start"); await flushPerformance("startRecording");
 }
-test("builder → recording → finish stays private in Save/Favourite/Copy/PDF/Share/Journal/GA4; modal protects replacement", async () => {
+test("builder → recording → finish stays private in Save/Favourite/Copy/PDF/Journal/GA4; modal protects replacement", async () => {
   await change("session-athlete-select", "a"); await click("pool-type-tile-25"); await generate();
   await change("session-athlete-select", "b"); await click("pool-type-tile-50");
   jest.useRealTimers(); const cryptoBefore = globalThis.crypto;
@@ -243,10 +241,10 @@ test("builder → recording → finish stays private in Save/Favourite/Copy/PDF/
     await act(async () => [...document.querySelectorAll("button")].find(b => b.textContent === "Close summary").click());
     await click("save-session-button"); await click("favourite-button"); await click("copy-button");
     const copy = navigator.clipboard.writeText.mock.calls.at(-1)[0];
-    await click("export-pdf-button"); await click("share-button");
-    const payload = decodeShare(new URLSearchParams(navigator.clipboard.writeText.mock.calls.at(-1)[0].split("?")[1]).get("data"));
-    const saved = SavedSessions.list()[0]; expect(saved.profile.athleteId).toBe("a"); expect(payload.session).toEqual(saved.session); expect(Favourites.list()[0].session).toEqual(saved.session);
-    for (const data of [saved, payload, copy, pdf.text.mock.calls, window.gtag.mock.calls, Object.values(localStorage)]) {
+    await click("export-pdf-button"); expect(query("share-button")).toBeNull();
+    expect(navigator.clipboard.writeText).toHaveBeenCalledTimes(1);
+    const saved = SavedSessions.list()[0]; expect(saved.profile.athleteId).toBe("a"); expect(Favourites.list()[0].session).toEqual(saved.session);
+    for (const data of [saved, copy, pdf.text.mock.calls, window.gtag.mock.calls, Object.values(localStorage)]) {
       const serialized = JSON.stringify(data); expect(serialized).not.toContain(start.performanceId); expect(serialized).not.toContain("67.23"); expect(serialized).not.toContain("plannedDefinition"); expect(serialized).not.toContain("previous-perf"); expect(serialized).not.toContain("65.43");
     }
     expect(window.gtag).toHaveBeenCalledTimes(1);
