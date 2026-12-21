@@ -25,11 +25,28 @@ core product.
 ## Low-Budget Business Model
 
 The current offer is [Coach Brain Pro · Founding Coach Lifetime](https://coachtree.gumroad.com/l/coach-brain-pro):
-US$19 for lifetime access, one payment with no subscription, available to the
+US$39 for lifetime access, one payment with no subscription, available to the
 first 10 Founding Coaches. Check availability and the final checkout total on
 Gumroad. Purchased accounts are activated after the receipt is checked.
 
-Original low-budget launch guidance:
+### Try a session before you buy
+
+Here is a worked example for a trained freestyle squad in a 25 m pool. The aim is to hold the same pace with a consistent stroke count in the last round.
+
+| Block | Set | Distance |
+| --- | --- | ---: |
+| Warm-up | 400 easy mixed + 4 × 50 alternating 25 drill and 25 swim | 600 m |
+| Build | 8 × 50 freestyle, build speed within each 50, 15 seconds rest | 400 m |
+| Main | 3 rounds of 4 × 100 steady freestyle with 20 seconds rest, then 100 easy | 1,500 m |
+| Finish | 4 × 50 as 15 fast and 35 relaxed, 30 seconds rest | 200 m |
+| Cool-down | 300 easy choice | 300 m |
+| **Total** | | **3,000 m** |
+
+Record the time and final-length stroke count on the first and fourth 100 of each round. If technique deteriorates, increase rest or drop the final round for a 2,500 m session. Adapt the distances and effort to your squad.
+
+[Get Coach Brain Pro on Gumroad](https://coachtree.gumroad.com/l/coach-brain-pro) for lifetime access to the planning software. Keep your receipt for account activation. Gumroad may display the price in your local currency.
+
+### Original low-budget launch guidance
 
 1. Build the app with your brand name and screenshots.
 2. Host the demo/public app as a static site.
