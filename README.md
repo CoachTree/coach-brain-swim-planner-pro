@@ -3,8 +3,8 @@
 Local-first swim workout and season planning software for coaches.
 
 The product is designed for low-budget sale and delivery: it runs as a static
-React app, keeps coach data in the browser, exports PDFs, and needs no paid AI API, database, or custom backend for the
-core product.
+React app. Free session generation runs in the browser without a paid AI API.
+Pro includes additional features and requires account activation.
 
 ## What Is Included
 
@@ -15,7 +15,7 @@ core product.
   race-week cycles.
 - Coach Library with favourites, test sets, result history, and session journal.
 - Coach Library backup and restore via JSON export/import.
-- PDF export and plain-text copy. Session sharing is currently paused.
+- Plain-text copy and Pro PDF export.
 - Meter and yard modes.
 - Community MVP: evidence cards, structured local replications, useful votes,
   and an AI Debate framework focused on reproducibility rather than authority.
@@ -24,13 +24,17 @@ core product.
 ## Low-Budget Business Model
 
 The current offer is [Coach Brain Pro · Founding Coach Lifetime](https://coachtree.gumroad.com/l/coach-brain-pro):
-US$39 for lifetime access, one payment with no subscription, available to the
-first 10 Founding Coaches. Check availability and the final checkout total on
-Gumroad. Purchased accounts are activated after the receipt is checked.
+US$39 for lifetime access, one payment with no subscription. Check the final
+checkout total and availability on Gumroad. Purchased accounts are activated
+after the receipt is checked; keep your receipt and use your purchase email
+when signing in.
+
+[Try the free Session Builder](https://coachtree.github.io/coach-brain-swim-planner-pro/)
+before purchasing.
 
 ## Try a 3,000 m freestyle session
 
-Choose metres, freestyle, 3,000 m and an aerobic focus in Session Builder.
+Choose metres, freestyle, 3,000 m and Endurance in Session Builder.
 Generate a session and use Copy to bring it into your deck notes. Compare it
 with this example for an experienced squad, then adjust rest and volume
 for each lane. The generated sets will vary.
@@ -92,8 +96,9 @@ that support Netlify-style SPA redirects.
 
 ## Environment Variables
 
-No environment variables are required for the production frontend. The app does
-not need an AI key, database URL, or API server.
+Free session generation does not require an AI key or a database connection.
+For deployment with account access, configure the existing Supabase environment
+variables through the hosting environment; do not commit secret keys.
 
 ## Community MVP
 
