@@ -74,9 +74,9 @@ function ProGate({ feature, access, onOpenAccount }) {
         <LockKeyhole className="h-5 w-5" />
       </div>
       <div className="label-eyebrow mt-5">Coach Brain Pro</div>
-      <h2 className="mt-2 font-display text-3xl font-black text-[#0F172A]">{feature} is a Pro feature</h2>
+      <h2 className="mt-2 font-display text-3xl font-black text-[#0F172A]">{feature === "Coach Library" ? "Want to reuse this session next week?" : `Unlock ${feature} with Pro`}</h2>
       <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[#475569]">
-        The free version lets coaches build sessions and explore Community. Pro adds planning, saved coaching work, and athlete workflow tools.
+        Build and copy sessions free. With Pro, save your best sets, adjust them for another squad and export a PDF for the pool deck.
       </p>
       {access.configured && !access.user && (
         <button type="button" onClick={onOpenAccount} className="mt-5 text-sm font-bold text-[#003366] underline underline-offset-4">
@@ -87,14 +87,15 @@ function ProGate({ feature, access, onOpenAccount }) {
         <p className="mx-auto mt-4 max-w-md text-xs leading-relaxed text-[#64748B]">Signed in as {access.user.email}. Pro is activated after your purchase receipt is checked.</p>
       )}
       <a
-        href={GUMROAD_URL}
+        href={GUMROAD_URL + "?utm_source=coach_brain&utm_medium=app&utm_campaign=free_to_pro"}
+        onClick={() => window.gtag?.("event", "pro_checkout_click", { placement: feature === "Coach Library" ? "builder" : "upgrade" })}
         target="_blank"
         rel="noreferrer"
         className="mt-6 inline-flex items-center gap-2 bg-[#003366] px-5 py-3 text-sm font-bold text-white hover:bg-[#002244]"
       >
-        <Sparkles className="h-4 w-4" /> Coach Brain Pro · US$39
+        <Sparkles className="h-4 w-4" /> Get Pro · US$39 once
       </a>
-      <p className="mt-3 text-xs text-[#64748B]">Lifetime access. One payment. No subscription. See Gumroad for the final checkout total.</p>
+      <p className="mt-3 text-xs text-[#64748B]">Lifetime access. No subscription. Check the local total on Gumroad. Sign in with your purchase email after checkout. Pro access starts after receipt verification.</p>
     </section>
   );
 }
