@@ -2,6 +2,41 @@ import { useEffect, useState } from "react";
 import { LogIn, LogOut, Mail, UserRound } from "lucide-react";
 import { toast } from "sonner";
 
+function ActivationCheck({ access }) {
+  const [result, setResult] = useState("idle");
+  const busy = access.loading || result === "checking";
+
+  const check = async () => {
+    if (busy) return;
+    setResult("checking");
+    try {
+      await access.refresh();
+      setResult("checked");
+    } catch {
+      setResult("failed");
+    }
+  };
+
+  return (
+    <div className="mt-3">
+      <button
+        type="button"
+        disabled={busy}
+        onClick={check}
+        className="min-h-11 w-full bg-[#003366] px-3 py-2 text-xs font-bold text-white disabled:opacity-60"
+      >
+        {busy ? "Checking…" : "Check Pro access"}
+      </button>
+      <p role="status" className="mt-2 text-xs leading-relaxed text-[#475569]">
+        {busy ? "Checking your account…"
+          : access.error || result === "failed" ? "Couldn’t check access. Please try again."
+          : result === "checked" ? "Pro isn’t active on this account yet. You can keep using the free tools."
+          : ""}
+      </p>
+    </div>
+  );
+}
+
 export default function AccountPanel({ access, openSignal = 0 }) {
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
@@ -59,12 +94,13 @@ export default function AccountPanel({ access, openSignal = 0 }) {
             <>
               <div className="label-eyebrow">Signed in</div>
               <p className="mt-2 break-all text-sm font-bold text-[#0F172A]">{access.user.email}</p>
-              <p className="mt-2 text-xs leading-relaxed text-[#475569]">
+              <p role={access.isPro ? "status" : undefined} className="mt-2 text-xs leading-relaxed text-[#475569]">
                 {access.isPro
                   ? "Your Pro access is active on this account."
                   : "Already paid? Check that this email matches your Gumroad receipt. Allow up to 24 hours in most cases for receipt verification. If you used another email or are still waiting, reply to your receipt instead of buying again."}
               </p>
-              <button type="button" onClick={handleSignOut} className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-[#003366] hover:underline">
+              {!access.isPro && <ActivationCheck key={access.user.id} access={access} />}
+              <button type="button" disabled={access.loading} onClick={handleSignOut} className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-[#003366] hover:underline">
                 <LogOut className="h-3.5 w-3.5" /> Sign out
               </button>
             </>
