@@ -87,8 +87,7 @@ function ProGate({ feature, access, onOpenAccount }) {
         <p className="mx-auto mt-4 max-w-md text-xs leading-relaxed text-[#64748B]">Signed in as {access.user.email}. Pro is activated after your purchase receipt is checked.</p>
       )}
       <a
-        href={GUMROAD_URL + "?utm_source=coach_brain&utm_medium=app&utm_campaign=free_to_pro"}
-        onClick={() => window.gtag?.("event", "pro_checkout_click", { placement: feature === "Coach Library" ? "builder" : "upgrade" })}
+        href={GUMROAD_URL}
         target="_blank"
         rel="noreferrer"
         className="mt-6 inline-flex items-center gap-2 bg-[#003366] px-5 py-3 text-sm font-bold text-white hover:bg-[#002244]"

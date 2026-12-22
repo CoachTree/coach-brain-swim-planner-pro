@@ -378,3 +378,23 @@ test("explicit Exact memory uses cloud identity and is hidden after account swit
   expect(document.querySelector('[role="dialog"]').textContent).not.toContain("No eligible Exact result");
   expect(lookup).toHaveBeenCalledTimes(1);
 });
+
+test("free Pro links preserve the checkout URL without added click tracking or affecting generation analytics", async () => {
+  useCoachAccess.mockReturnValue({ isPro: false, user: null, configured: false });
+  await act(async () => root.render(<SwimPlanner />));
+  await generate();
+  expect(window.gtag).toHaveBeenCalledTimes(1);
+  expect(window.gtag.mock.calls[0][1]).toBe("generate_session");
+  const generationCalls = window.gtag.mock.calls.slice();
+
+  for (const view of ["Session Builder", "Coach Library"]) {
+    await tab(view);
+    const link = container.querySelector('a[href^="https://coachtree.gumroad.com/l/coach-brain-pro"]');
+    expect(link).not.toBeNull();
+    expect(link.getAttribute("href")).toBe("https://coachtree.gumroad.com/l/coach-brain-pro");
+    // Prevent only navigation; the React click handler must still run if present.
+    link.addEventListener("click", event => event.preventDefault(), { once: true });
+    await act(async () => link.click());
+    expect(window.gtag.mock.calls).toEqual(generationCalls);
+  }
+});
