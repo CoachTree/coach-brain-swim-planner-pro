@@ -31,3 +31,42 @@ test("a buyer can find Sign in, understand PDF delivery and check activation", (
     globalThis.IS_REACT_ACT_ENVIRONMENT = before;
   }
 });
+
+test("purchase check refreshes the signed-in account only and distinguishes errors from pending access", async () => {
+  const before = globalThis.IS_REACT_ACT_ENVIRONMENT;
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  const host = document.createElement("div");
+  const root = createRoot(host);
+  const refresh = jest.fn().mockResolvedValue(undefined);
+  const user = { id: "buyer", email: "buyer@example.com" };
+  const draw = (props = {}) => act(() => {
+    root.render(<AccountPanel access={{ configured: true, user, refresh, ...props }} />);
+  });
+  const button = () => Array.from(host.querySelectorAll("button"))
+    .find((node) => node.textContent === "Check Pro access");
+  try {
+    draw({ user: null });
+    act(() => host.querySelector("button").click());
+    expect(button()).toBeUndefined();
+    draw();
+    await act(async () => { button().click(); });
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(host.textContent).toContain("isn’t active");
+    draw({ loading: true });
+    expect(host.querySelector("button[disabled]").textContent).toBe("Checking…");
+    draw({ error: "lookup failed" });
+    expect(host.textContent).toContain("Couldn’t check");
+    expect(host.textContent).not.toContain("isn’t active");
+    draw({ user: { ...user, id: "other" } });
+    expect(host.textContent).not.toContain("isn’t active");
+    refresh.mockRejectedValueOnce(new Error("offline"));
+    await act(async () => { button().click(); });
+    expect(host.textContent).toContain("Couldn’t check");
+    draw({ isPro: true });
+    expect(button()).toBeUndefined();
+    expect(host.querySelector('[role="status"]').textContent).toContain("Pro access is active");
+  } finally {
+    act(() => root.unmount());
+    globalThis.IS_REACT_ACT_ENVIRONMENT = before;
+  }
+});
