@@ -40,11 +40,12 @@ export default function AccountPanel({ access, openSignal = 0 }) {
     return <span className="hidden sm:inline text-xs font-bold text-[#64748B]">Account setup pending</span>;
   }
 
-  const planLabel = access.isPro ? "Coach Brain Pro" : "Free plan";
+  const planLabel = !access.user ? "Sign in" : access.isPro ? "Coach Brain Pro" : "Free plan";
   return (
-    <div className="relative">
+    <div className="shrink-0">
       <button
         type="button"
+        aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
         className="inline-flex items-center gap-2 border border-[#003366] px-3 py-2 text-xs font-bold text-[#003366] hover:bg-[#003366] hover:text-white"
       >
@@ -53,7 +54,7 @@ export default function AccountPanel({ access, openSignal = 0 }) {
       </button>
 
       {open && (
-        <div className="absolute right-0 z-30 mt-2 w-80 border border-[#CBD5E1] bg-white p-4 text-left shadow-xl">
+        <div className="absolute inset-x-0 top-full z-30 mx-auto w-[calc(100%_-_2rem)] max-w-sm max-h-[65dvh] overflow-y-auto border border-[#CBD5E1] bg-white p-4 text-left shadow-xl">
           {access.user ? (
             <>
               <div className="label-eyebrow">Signed in</div>
@@ -61,7 +62,7 @@ export default function AccountPanel({ access, openSignal = 0 }) {
               <p className="mt-2 text-xs leading-relaxed text-[#475569]">
                 {access.isPro
                   ? "Your Pro access is active on this account."
-                  : "This account is on the Free plan. Purchased accounts are activated after the receipt is checked."}
+                  : "Already paid? Check that this email matches your Gumroad receipt. Allow up to 24 hours in most cases for receipt verification. If you used another email or are still waiting, reply to your receipt instead of buying again."}
               </p>
               <button type="button" onClick={handleSignOut} className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-[#003366] hover:underline">
                 <LogOut className="h-3.5 w-3.5" /> Sign out
@@ -70,7 +71,8 @@ export default function AccountPanel({ access, openSignal = 0 }) {
           ) : (
             <form onSubmit={sendLink}>
               <div className="label-eyebrow">Sign in or create account</div>
-              <p className="mt-2 text-xs leading-relaxed text-[#475569]">We will email a secure sign-in link. Use the same email address as your purchase.</p>
+              <p className="mt-2 text-xs leading-relaxed text-[#475569]">Enter your email and open the secure link we send you.</p>
+              <p className="mt-2 text-xs leading-relaxed text-[#475569]"><strong>Already bought Pro?</strong> The Gumroad PDF is your start guide. Use the email from your receipt here. Pro is activated after receipt verification, usually within 24 hours.</p>
               <label className="sr-only" htmlFor="account-email">Email address</label>
               <input
                 id="account-email"
