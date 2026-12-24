@@ -1,10 +1,50 @@
 # Coach Brain Swim Planner Pro
 
-Local-first swim workout and season planning software for coaches.
+[Build a free session](https://coachtree.github.io/coach-brain-swim-planner-pro/) · [Already bought Pro?](#start-using-pro)
 
-The product is designed for low-budget sale and delivery: it runs as a static
-React app. Free session generation runs in the browser without a paid AI API.
-Pro includes additional features and requires account activation.
+Plan a practice, copy it into your deck notes and adjust it for each lane.
+You can generate and copy sessions without signing in.
+
+## Try a 3,000 m freestyle session
+
+Can your swimmers hold their pace without adding strokes? Try this set with
+an experienced squad. Count strokes over the same length of the first and
+fourth 100 in each round.
+
+| Block | Set | Distance |
+| --- | --- | ---: |
+| Warm-up | 400 m easy + 4 × 50 m build | 600 m |
+| Skills | 8 × 50 m as 25 drill / 25 swim | 400 m |
+| Main | 3 rounds of (4 × 100 m steady + 100 m easy). Rest 15 s after each steady 100 | 1,500 m |
+| Finish | 2 rounds of 3 × 50 m, getting faster from 1 to 3 each round | 300 m |
+| Cool-down | 200 m easy | 200 m |
+| **Total** | | **3,000 m** |
+
+If the fourth 100 is slower and stroke count rises, give that lane more rest
+in the next round. Record the change so you can try it again next week.
+
+**Build your own version.** [Open Session Builder](https://coachtree.github.io/coach-brain-swim-planner-pro/),
+choose **m**, **freestyle**, **endurance** and **3000 m**, then select
+**Generate session** and **Copy**. The generated sets will vary.
+
+**Want to reuse the session next week?** Pro lets you save it in Coach Library,
+adapt it for another squad and export a PDF for the pool deck.
+
+[Get Coach Brain Pro on Gumroad · US$39 once](https://coachtree.gumroad.com/l/coach-brain-pro)
+for lifetime access. No subscription. Check the final total in your currency
+at checkout. The PDF listed on Gumroad is your **start guide**. You use Pro
+in the web app after receipt verification.
+
+## Start using Pro
+
+1. [Open the web app](https://coachtree.github.io/coach-brain-swim-planner-pro/). At the top, select **Free plan** or **Sign in**. You can also choose **Sign in with your purchase email to activate Pro** below the builder.
+2. Enter the email on your Gumroad receipt. Select **Email me a sign-in link** and open the link in your inbox.
+3. Allow time for receipt verification, usually within 24 hours. If you still see **Free plan**, check the signed-in address against your receipt. Select **Check Pro access** if available, or reload the app after saving your work.
+
+**Already paid?** If you need to use another email or are still waiting after
+24 hours, reply to your Gumroad receipt. Please don't buy a second copy.
+
+---
 
 ## What Is Included
 
@@ -20,46 +60,6 @@ Pro includes additional features and requires account activation.
 - Community MVP: evidence cards, structured local replications, useful votes,
   and an AI Debate framework focused on reproducibility rather than authority.
 - Static hosting support through `frontend/build`.
-
-## Low-Budget Business Model
-
-The current offer is [Coach Brain Pro · Founding Coach Lifetime](https://coachtree.gumroad.com/l/coach-brain-pro):
-US$39 for lifetime access, one payment with no subscription. Check the final
-checkout total and availability on Gumroad. Purchased accounts are activated
-after the receipt is checked; keep your receipt and use your purchase email
-when signing in.
-
-[Try the free Session Builder](https://coachtree.github.io/coach-brain-swim-planner-pro/)
-before purchasing.
-
-## Try a 3,000 m freestyle session
-
-Choose metres, freestyle, 3,000 m and Endurance in Session Builder.
-Generate a session and use Copy to bring it into your deck notes. Compare it
-with this example for an experienced squad, then adjust rest and volume
-for each lane. The generated sets will vary.
-
-| Block | Set | Coaching cue |
-| --- | --- | --- |
-| Warm-up | 400 m easy + 4 × 50 m build | Finish each 50 in control |
-| Skills | 8 × 50 m as 25 drill / 25 swim | Carry the same catch into the swim |
-| Main | 3 rounds of 4 × 100 m steady + 100 m easy | Take 15 s after each steady 100. Compare the first and fourth splits |
-| Finish | 6 × 50 m descending times 1–3 twice | Increase speed while holding form |
-| Cool-down | 200 m easy | Relax the shoulders |
-
-If the fourth 100 slows down and stroke count rises, give that lane more
-rest in the next round. Save the adjusted set in the Pro library for next week.
-
-## Original low-budget launch guidance
-
-1. Build the app with your brand name and screenshots.
-2. Host the demo/public app as a static site.
-3. Sell access as a downloadable source/build package or a private hosted link.
-4. Offer support by email or a private community before building accounts.
-5. Add accounts and cloud sync only after real customers ask for it.
-
-This avoids monthly AI, database, and authentication costs while still giving
-coaches a useful product.
 
 ## Project Layout
 
