@@ -6,7 +6,7 @@ This adds email sign-in and a Pro entitlement record. It does **not** put a secr
 
 1. Create a project at [Supabase](https://supabase.com/).
 2. In **Authentication → URL Configuration**, add these redirect URLs:
-   - `https://yuji0913sakurai-coder.github.io/coach-brain-swim-planner-pro/`
+   - `https://coachtree.github.io/coach-brain-swim-planner-pro/`
    - `http://localhost:3000/`
 3. In **SQL Editor**, run the full contents of [`supabase/schema.sql`](supabase/schema.sql).
 4. In **Project Settings → API**, copy the Project URL and the **publishable** key. Do not use a secret/service-role key in this app.
@@ -28,10 +28,45 @@ The current Gumroad offer is US$39 for lifetime access, one payment with no
 subscription and no limit on the number of buyers. Check availability
 and the final checkout total on [Gumroad](https://coachtree.gumroad.com/l/coach-brain-pro).
 
-Until automated Gumroad webhooks are added, use a careful manual activation step:
+### Verify first
 
-1. The buyer purchases with their email address.
-2. They use that same address to sign in to Coach Brain.
-3. You verify the Gumroad sale, then run the activation query at the end of `supabase/schema.sql` in Supabase SQL Editor.
+This is a manual operator step. In the private Gumroad sales dashboard check
+the exact product, purchase email and sale ID. Only proceed for a real, paid,
+undisputed sale that has not been refunded or reversed. Never rely on a
+forwarded message alone. The buyer must first confirm their email by signing
+in to [Coach Brain](https://coachtree.github.io/coach-brain-swim-planner-pro/).
+A different sign-in email requires separate review through the receipt.
 
-This is intentional for launch: it keeps payment secrets off the public site and gives you a clear opportunity to verify each purchase. The next technical milestone is a server-side Gumroad webhook that automates this activation.
+### Apply one verified sale
+
+From the repository root use an authorised, private database connection to
+the correct project with **psql 16 or later**. Confirm the target before
+running this command. It writes immediately when both inputs match an
+eligible account. Keep credentials out of command arguments.
+
+```sh
+psql -X -f supabase/activate_verified_sale.psql
+```
+
+Enter the verified purchase email and exact Gumroad sale ID at the prompts.
+Keep these values out of source control, CI logs and browser code. The
+[script](supabase/activate_verified_sale.psql) uses psql commands, so do
+not paste it into the SQL Editor. It does not contact Gumroad or validate
+payment on its own.
+
+- **One row with pro / active** means the entitlement and sale ID were recorded.
+  The buyer can select **Check Pro access** if shown, or save work and reload.
+- **Zero rows** means no change. Check for a prior successful run, missing or
+  unconfirmed sign-in, duplicate or blocked account, revoked access, existing
+  Pro or a sale already assigned. Review privately before retrying. Never
+  substitute another ID or tell a buyer to purchase again.
+- **Database error** means stop and verify the result. Concurrent claims for
+  one sale may hit the unique constraint. Do not remove it or override a
+  revocation.
+
+Check pending orders within the advertised 24-hour window. Reconcile sales
+using Gumroad records. Existing Pro grants without sale IDs are not evidence
+of payment.
+
+For isolated logic tests run `node --test scripts/automation/activation.test.mjs`
+with Node 22.13+ or 24. These use synthetic SQLite fixtures only.

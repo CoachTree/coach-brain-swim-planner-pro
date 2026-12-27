@@ -129,8 +129,5 @@ to authenticated
 using ((select auth.uid()) = user_id)
 with check ((select auth.uid()) = user_id);
 
--- Initial Founding Coach activation: run this for each verified buyer.
--- Replace buyer@example.com with their Gumroad purchase email.
--- insert into public.coach_access (user_id, plan, status)
--- select id, 'pro', 'active' from auth.users where email = 'buyer@example.com'
--- on conflict (user_id) do update set plan = 'pro', status = 'active', updated_at = now();
+-- For verified purchases see SUPABASE_SETUP.md section 3.
+-- Run activate_verified_sale.psql separately with psql, never during schema setup.
