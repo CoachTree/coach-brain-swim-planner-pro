@@ -1,0 +1,36 @@
+\set ON_ERROR_STOP on
+\prompt 'Email on verified Coach Brain Pro receipt: ' buyer_email
+\prompt 'Verified Gumroad sale ID: ' sale_id
+-- Operator only. Follow SUPABASE_SETUP.md after verifying a paid, valid
+-- Coach Brain Pro sale in Gumroad. Bind $1 = purchase email, $2 = sale ID.
+-- Never paste untrusted buyer data into SQL or commit live values.
+WITH receipt AS (
+  SELECT lower(trim(CAST($1 AS text))) AS email,
+         trim(CAST($2 AS text)) AS sale_id
+), candidates AS (
+  SELECT u.id, u.email_confirmed_at, u.deleted_at, u.is_anonymous,
+         u.banned_until, r.sale_id
+  FROM auth.users AS u
+  JOIN receipt AS r ON lower(u.email) = r.email
+  WHERE r.email <> '' AND r.sale_id <> ''
+)
+INSERT INTO public.coach_access (user_id, plan, status, gumroad_sale_id)
+SELECT c.id, 'pro', 'active', c.sale_id
+FROM candidates AS c
+WHERE (SELECT count(*) FROM candidates) = 1
+  AND c.email_confirmed_at IS NOT NULL
+  AND c.deleted_at IS NULL
+  AND c.is_anonymous IS FALSE
+  AND (c.banned_until IS NULL OR c.banned_until <= CURRENT_TIMESTAMP)
+  AND NOT EXISTS (
+    SELECT 1 FROM public.coach_access AS a WHERE a.gumroad_sale_id = c.sale_id
+  )
+ON CONFLICT (user_id) DO UPDATE
+SET plan = 'pro', gumroad_sale_id = excluded.gumroad_sale_id,
+    granted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+WHERE coach_access.plan = 'free'
+  AND coach_access.status = 'active'
+  AND coach_access.gumroad_sale_id IS NULL
+RETURNING plan, status
+\bind :buyer_email :sale_id
+\g
