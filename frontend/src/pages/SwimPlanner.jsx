@@ -99,6 +99,28 @@ function ProGate({ feature, access, onOpenAccount }) {
   );
 }
 
+function FreeSessionProOffer({ visible, onViewPro }) {
+  if (!visible) return null;
+  return (
+    <aside className="mb-3 flex flex-col gap-2 border border-[#CBD5E1] bg-[#F8FAFC] p-3 sm:flex-row sm:items-center sm:justify-between" data-testid="free-result-pro-offer">
+      <p className="text-sm leading-relaxed text-[#475569]">
+        <strong className="text-[#003366]">Use this session again next week.</strong>{" "}
+        Pro lets you save and reopen your sets, edit them, and export a PDF for the pool deck.
+      </p>
+      <button type="button" onClick={onViewPro} data-testid="view-pro-offer" className="min-h-11 shrink-0 text-left text-sm font-bold text-[#003366] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#003366]">
+        See Pro options
+      </button>
+    </aside>
+  );
+}
+
+function focusProOffer() {
+  const target = document.getElementById("coach-brain-pro-offer");
+  if (!target) return;
+  target.scrollIntoView({ behavior: "auto", block: "start" });
+  target.focus({ preventScroll: true });
+}
+
 export default function SwimPlanner() {
   const access = useCoachAccess();
   const [activeTab, setActiveTab] = useState("session");
@@ -582,6 +604,10 @@ team: athletes.find(
         </section>
 
         <div id="session-result" className="mt-14" data-dirty={draft?.dirty || false} data-revision={draft?.revision || 0}>
+          <FreeSessionProOffer
+            visible={Boolean(draft) && !loading && !access.loading && !access.isPro}
+            onViewPro={focusProOffer}
+          />
           {draft && (
             <SessionResult
               key={draft.lifecycle}
@@ -613,7 +639,7 @@ team: athletes.find(
           )}
         </div>
 
-        {!access.isPro && <div className="mt-14"><ProGate feature="Coach Library" access={access} onOpenAccount={() => setAccountPanelOpenSignal((value) => value + 1)} /></div>}
+        {!access.isPro && <section id="coach-brain-pro-offer" tabIndex={-1} aria-label="Coach Brain Pro offer" className="mt-14 scroll-mt-28"><ProGate feature="Coach Library" access={access} onOpenAccount={() => setAccountPanelOpenSignal((value) => value + 1)} /></section>}
           </>
         )}
 
