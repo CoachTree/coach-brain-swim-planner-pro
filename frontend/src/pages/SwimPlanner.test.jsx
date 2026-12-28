@@ -398,3 +398,57 @@ test("free Pro links preserve the checkout URL without added click tracking or a
     expect(window.gtag.mock.calls).toEqual(generationCalls);
   }
 });
+
+test("free result shows a single non-blocking Pro offer and preserves Copy and generation", async () => {
+  useCoachAccess.mockReturnValue({ isPro: false, user: null, configured: false, loading: false });
+  await act(async () => root.render(<SwimPlanner />));
+  expect(query("free-result-pro-offer")).toBeNull();
+  await click("generate-button");
+  expect(query("free-result-pro-offer")).toBeNull();
+  await tick();
+  expect(container.querySelectorAll('[data-testid="free-result-pro-offer"]')).toHaveLength(1);
+  expect(query("copy-button")).not.toBeNull();
+  expect(query("save-session-button")).toBeNull();
+  expect(query("edit-toggle-button")).toBeNull();
+  expect(query("export-pdf-button")).toBeNull();
+  const generationCalls = window.gtag.mock.calls.slice();
+  const revisionBefore = revision();
+  HTMLElement.prototype.scrollIntoView.mockClear();
+  await click("view-pro-offer");
+  const gate = container.querySelector("#coach-brain-pro-offer");
+  expect(document.activeElement).toBe(gate);
+  expect(HTMLElement.prototype.scrollIntoView).toHaveBeenCalledWith({ behavior: "auto", block: "start" });
+  expect(gate.querySelector('a[href="https://coachtree.gumroad.com/l/coach-brain-pro"]').textContent).toContain("US$39 once");
+  expect(revision()).toBe(revisionBefore);
+  expect(generateSession).toHaveBeenCalledTimes(1);
+  expect(window.gtag.mock.calls).toEqual(generationCalls);
+  await click("copy-button");
+  expect(navigator.clipboard.writeText.mock.calls.at(-1)[0]).toContain("3000m original work");
+  await click("generate-another-button");
+  expect(query("free-result-pro-offer")).toBeNull();
+  await tick();
+  expect(container.querySelectorAll('[data-testid="free-result-pro-offer"]')).toHaveLength(1);
+});
+
+test("Pro offer is absent for paid or still-loading access", async () => {
+  await generate();
+  expect(query("free-result-pro-offer")).toBeNull();
+  expect(query("export-pdf-button")).not.toBeNull();
+  useCoachAccess.mockReturnValue({ isPro: false, user: null, configured: false, loading: true });
+  await act(async () => root.render(<SwimPlanner />));
+  expect(query("free-result-pro-offer")).toBeNull();
+  useCoachAccess.mockReturnValue({ isPro: false, user: null, configured: false, loading: false });
+  await act(async () => root.render(<SwimPlanner />));
+  expect(container.querySelectorAll('[data-testid="free-result-pro-offer"]')).toHaveLength(1);
+});
+
+test("failed first generation never shows a Pro result offer", async () => {
+  useCoachAccess.mockReturnValue({ isPro: false, user: null, configured: false, loading: false });
+  await act(async () => root.render(<SwimPlanner />));
+  generateSession.mockImplementationOnce(() => { throw new Error("synthetic failure"); });
+  await generate();
+  expect(query("session-result-card")).toBeNull();
+  expect(query("free-result-pro-offer")).toBeNull();
+  expect(toast.error).toHaveBeenCalledWith("Could not generate session");
+  expect(window.gtag).not.toHaveBeenCalled();
+});
