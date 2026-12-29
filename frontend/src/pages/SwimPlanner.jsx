@@ -94,7 +94,7 @@ function ProGate({ feature, access, onOpenAccount }) {
       >
         <Sparkles className="h-4 w-4" /> Get Pro · US$39 once
       </a>
-      <p className="mt-3 text-xs text-[#64748B]">Lifetime access. No subscription. Check the local total on Gumroad. Sign in with your purchase email after checkout. Pro access starts after receipt verification.</p>
+      <p className="mt-3 text-xs text-[#64748B]">Lifetime access. No subscription. Check the local total on Gumroad. The PDF is your start guide. Sign in to this web app with your purchase email. Pro access starts after receipt verification, usually within 24 hours.</p>
     </section>
   );
 }
@@ -114,10 +114,19 @@ function FreeSessionProOffer({ visible, onViewPro }) {
   );
 }
 
+// Header height varies with the viewport, text wrapping and account label.
+function scrollBelowHeader(target, behavior) {
+  if (!target) return;
+  const header = document.querySelector('[data-testid="swim-planner-page"] > header');
+  const height = header?.getBoundingClientRect().height ?? 0;
+  target.style.scrollMarginTop = `${Math.ceil(height) + 12}px`;
+  target.scrollIntoView({ behavior, block: "start" });
+}
+
 function focusProOffer() {
   const target = document.getElementById("coach-brain-pro-offer");
   if (!target) return;
-  target.scrollIntoView({ behavior: "auto", block: "start" });
+  scrollBelowHeader(target, "auto");
   target.focus({ preventScroll: true });
 }
 
@@ -286,7 +295,7 @@ team: athletes.find(
       restoreProfile(request.saved.profile);
       setActiveTab("session");
       toast.success(`${request.favouriteId ? "Loaded" : "Opened"} "${request.saved.name}"`);
-      setTimeout(() => document.getElementById("session-result")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+      setTimeout(() => scrollBelowHeader(document.getElementById("session-result"), "smooth"), 80);
       return;
     }
     generationInFlight.current = true;
@@ -306,7 +315,7 @@ team: athletes.find(
         pool_type: request.input.poolType,
       });
       toast.success("Session ready");
-      setTimeout(() => document.getElementById("session-result")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+      setTimeout(() => scrollBelowHeader(document.getElementById("session-result"), "smooth"), 80);
     } catch (error) {
       toast.error("Could not generate session");
     } finally {
@@ -639,7 +648,7 @@ team: athletes.find(
           )}
         </div>
 
-        {!access.isPro && <section id="coach-brain-pro-offer" tabIndex={-1} aria-label="Coach Brain Pro offer" className="mt-14 scroll-mt-28"><ProGate feature="Coach Library" access={access} onOpenAccount={() => setAccountPanelOpenSignal((value) => value + 1)} /></section>}
+        {!access.isPro && <section id="coach-brain-pro-offer" tabIndex={-1} aria-label="Coach Brain Pro offer" className="mt-14"><ProGate feature="Coach Library" access={access} onOpenAccount={() => setAccountPanelOpenSignal((value) => value + 1)} /></section>}
           </>
         )}
 
