@@ -70,3 +70,41 @@ test("purchase check refreshes the signed-in account only and distinguishes erro
     globalThis.IS_REACT_ACT_ENVIRONMENT = before;
   }
 });
+
+test("sign-in feedback stays visible, handles limits and clears the email when closed", async () => {
+  const before = globalThis.IS_REACT_ACT_ENVIRONMENT;
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  const host = document.createElement("div");
+  const root = createRoot(host);
+  const sendMagicLink = jest.fn().mockResolvedValueOnce(undefined)
+    .mockRejectedValueOnce({ status: 429 }).mockRejectedValueOnce(new Error("private detail"));
+  const toggle = () => act(() => host.querySelector("button").click());
+  const submit = () => act(async () => {
+    host.querySelector("form").dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+  });
+  try {
+    act(() => { root.render(<AccountPanel access={{ configured: true, sendMagicLink }} />); });
+    toggle();
+    const input = host.querySelector("input");
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, "coach@example.com");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await submit();
+    expect(sendMagicLink).toHaveBeenCalledTimes(1);
+    expect(sendMagicLink).toHaveBeenCalledWith("coach@example.com");
+    expect(host.querySelector('[role="status"]').textContent).toContain("spam or junk");
+    await submit();
+    expect(host.textContent).toContain("Too many requests");
+    await submit();
+    expect(host.textContent).toContain("Check your connection");
+    expect(host.textContent).not.toContain("private detail");
+    toggle();
+    toggle();
+    expect(host.querySelector("input").value).toBe("");
+    expect(host.querySelector('[role="status"]').textContent).toBe("");
+  } finally {
+    act(() => root.unmount());
+    globalThis.IS_REACT_ACT_ENVIRONMENT = before;
+  }
+});
