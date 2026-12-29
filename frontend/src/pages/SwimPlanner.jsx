@@ -94,9 +94,40 @@ function ProGate({ feature, access, onOpenAccount }) {
       >
         <Sparkles className="h-4 w-4" /> Get Pro · US$39 once
       </a>
-      <p className="mt-3 text-xs text-[#64748B]">Lifetime access. No subscription. Check the local total on Gumroad. Sign in with your purchase email after checkout. Pro access starts after receipt verification.</p>
+      <p className="mt-3 text-xs text-[#64748B]">Lifetime access. No subscription. Check the local total on Gumroad. The PDF is your start guide. Sign in to this web app with your purchase email. Pro access starts after receipt verification, usually within 24 hours.</p>
     </section>
   );
+}
+
+function FreeSessionProOffer({ visible, onViewPro }) {
+  if (!visible) return null;
+  return (
+    <aside className="mb-3 flex flex-col gap-2 border border-[#CBD5E1] bg-[#F8FAFC] p-3 sm:flex-row sm:items-center sm:justify-between" data-testid="free-result-pro-offer">
+      <p className="text-sm leading-relaxed text-[#475569]">
+        <strong className="text-[#003366]">Use this session again next week.</strong>{" "}
+        Pro lets you save and reopen your sets, edit them, and export a PDF for the pool deck.
+      </p>
+      <button type="button" onClick={onViewPro} data-testid="view-pro-offer" className="min-h-11 shrink-0 text-left text-sm font-bold text-[#003366] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#003366]">
+        See Pro options
+      </button>
+    </aside>
+  );
+}
+
+// Header height varies with the viewport, text wrapping and account label.
+function scrollBelowHeader(target, behavior) {
+  if (!target) return;
+  const header = document.querySelector('[data-testid="swim-planner-page"] > header');
+  const height = header?.getBoundingClientRect().height ?? 0;
+  target.style.scrollMarginTop = `${Math.ceil(height) + 12}px`;
+  target.scrollIntoView({ behavior, block: "start" });
+}
+
+function focusProOffer() {
+  const target = document.getElementById("coach-brain-pro-offer");
+  if (!target) return;
+  scrollBelowHeader(target, "auto");
+  target.focus({ preventScroll: true });
 }
 
 export default function SwimPlanner() {
@@ -264,7 +295,7 @@ team: athletes.find(
       restoreProfile(request.saved.profile);
       setActiveTab("session");
       toast.success(`${request.favouriteId ? "Loaded" : "Opened"} "${request.saved.name}"`);
-      setTimeout(() => document.getElementById("session-result")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+      setTimeout(() => scrollBelowHeader(document.getElementById("session-result"), "smooth"), 80);
       return;
     }
     generationInFlight.current = true;
@@ -284,7 +315,7 @@ team: athletes.find(
         pool_type: request.input.poolType,
       });
       toast.success("Session ready");
-      setTimeout(() => document.getElementById("session-result")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+      setTimeout(() => scrollBelowHeader(document.getElementById("session-result"), "smooth"), 80);
     } catch (error) {
       toast.error("Could not generate session");
     } finally {
@@ -582,6 +613,10 @@ team: athletes.find(
         </section>
 
         <div id="session-result" className="mt-14" data-dirty={draft?.dirty || false} data-revision={draft?.revision || 0}>
+          <FreeSessionProOffer
+            visible={Boolean(draft) && !loading && !access.loading && !access.isPro}
+            onViewPro={focusProOffer}
+          />
           {draft && (
             <SessionResult
               key={draft.lifecycle}
@@ -613,7 +648,7 @@ team: athletes.find(
           )}
         </div>
 
-        {!access.isPro && <div className="mt-14"><ProGate feature="Coach Library" access={access} onOpenAccount={() => setAccountPanelOpenSignal((value) => value + 1)} /></div>}
+        {!access.isPro && <section id="coach-brain-pro-offer" tabIndex={-1} aria-label="Coach Brain Pro offer" className="mt-14"><ProGate feature="Coach Library" access={access} onOpenAccount={() => setAccountPanelOpenSignal((value) => value + 1)} /></section>}
           </>
         )}
 
