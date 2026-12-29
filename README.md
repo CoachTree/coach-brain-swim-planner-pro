@@ -37,12 +37,38 @@ in the web app after receipt verification.
 
 ## Start using Pro
 
-1. [Open the web app](https://coachtree.github.io/coach-brain-swim-planner-pro/). At the top, select **Free plan** or **Sign in**. You can also choose **Sign in with your purchase email to activate Pro** below the builder.
-2. Enter the email on your Gumroad receipt. Select **Email me a sign-in link** and open the link in your inbox.
-3. Allow time for receipt verification, usually within 24 hours. If you still see **Free plan**, check the signed-in address against your receipt. Select **Check Pro access** if available, or reload the app after saving your work.
+**Already paid?** Your Gumroad PDF is a start guide. Use the
+[Coach Brain web app](https://coachtree.github.io/coach-brain-swim-planner-pro/)
+to build sessions. You only need to buy once.
 
-**Already paid?** If you need to use another email or are still waiting after
-24 hours, reply to your Gumroad receipt. Please don't buy a second copy.
+1. **Find the account panel.** If the PDF says “Account”, tap **Free plan**
+   at the top of the app. Some versions show **Sign in** instead. If the
+   panel is hard to see on your phone, try a wider screen.
+2. **Request one link.** Enter the email on your Gumroad receipt and select
+   **Email me a sign-in link**. Open the newest link in that inbox.
+3. **Check the plan.** When the header reads **Coach Brain Pro**, access is
+   active. Open Coach Library to start saving work. Sign-in and receipt
+   verification are separate steps.
+
+### If you get stuck
+
+| What you see | What to do |
+| --- | --- |
+| No email | Wait a few minutes. Check spam or junk and compare the address with your receipt. Repeated requests can delay sign-in. |
+| Link expired or already used | Return to the app, request one fresh link and open it once. Check the browser where it opened. |
+| Free plan after sign-in | Open the panel and check the signed-in email. Receipt checks usually take up to 24 hours. Use **Check Pro access** if shown. Otherwise copy your session into your notes before reloading. |
+| Wrong purchase email or still waiting after 24 hours | Reply privately to your Gumroad receipt using the message below. Do not buy again. |
+
+> I bought Coach Brain Pro and still see Free plan. Could you check my
+> activation and confirm which email I should use?
+
+Never post a receipt or sign-in link in a public issue. Keep athlete details
+out of support requests.
+
+**Before switching devices**, keep a copy of your session. Signed-in Pro
+accounts use cloud storage for saved sessions. Older browser-only records
+do not move automatically. Keep your original browser data until you have
+checked your work.
 
 ---
 
