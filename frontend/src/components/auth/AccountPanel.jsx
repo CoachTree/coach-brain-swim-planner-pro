@@ -37,29 +37,60 @@ function ActivationCheck({ access }) {
   );
 }
 
-export default function AccountPanel({ access, openSignal = 0 }) {
-  const [open, setOpen] = useState(false);
+function SignInForm({ sendMagicLink }) {
   const [email, setEmail] = useState("");
-  const [sending, setSending] = useState(false);
-
-  useEffect(() => {
-    if (openSignal > 0) setOpen(true);
-  }, [openSignal]);
+  const [phase, setPhase] = useState("idle");
+  const sending = phase === "sending";
 
   const sendLink = async (event) => {
     event.preventDefault();
-    if (!email.trim()) return;
-    setSending(true);
+    if (!email.trim() || sending) return;
+    setPhase("sending");
     try {
-      await access.sendMagicLink(email.trim());
-      toast.success("Check your email for the secure sign-in link.");
-      setOpen(false);
+      await sendMagicLink(email.trim());
+      setPhase("sent");
     } catch (error) {
-      toast.error(error.message || "Could not send sign-in email.");
-    } finally {
-      setSending(false);
+      setPhase(error?.status === 429 ? "limited" : "failed");
     }
   };
+
+  return (
+    <form onSubmit={sendLink}>
+      <div className="label-eyebrow">Sign in or create account</div>
+      <p className="mt-2 text-xs leading-relaxed text-[#475569]">Enter your email and open the secure link we send you.</p>
+      <p className="mt-2 text-xs leading-relaxed text-[#475569]"><strong>Already bought Pro?</strong> The Gumroad PDF is your start guide. Use the email from your receipt here. Pro is activated after receipt verification, usually within 24 hours.</p>
+      <label className="sr-only" htmlFor="account-email">Email address</label>
+      <input
+        id="account-email"
+        type="email"
+        required
+        autoComplete="email"
+        disabled={sending}
+        value={email}
+        onChange={(event) => {
+          setEmail(event.target.value);
+          setPhase("idle");
+        }}
+        placeholder="coach@example.com"
+        className="mt-3 h-10 w-full border border-[#CBD5E1] px-3 text-sm outline-none focus:border-[#003366]"
+      />
+      <div className="mt-3 text-xs leading-relaxed text-[#475569]" role="status">
+        {phase === "sent" && "Check your inbox for the newest sign-in link. Allow a few minutes and check spam or junk before requesting another."}
+        {phase === "limited" && "Too many requests. Check your inbox and spam first. Wait before trying again."}
+        {phase === "failed" && "We couldn’t confirm the request. Check your connection and email address, then try again."}
+      </div>
+      <button disabled={sending} className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 bg-[#003366] px-3 text-xs font-bold text-white hover:bg-[#002244] disabled:opacity-60">
+        <Mail className="h-3.5 w-3.5" /> {sending ? "Sending…" : phase === "sent" ? "Request another link" : "Email me a sign-in link"}
+      </button>
+    </form>
+  );
+}
+
+export default function AccountPanel({ access, openSignal = 0 }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (openSignal > 0) setOpen(true);
+  }, [openSignal]);
 
   const handleSignOut = async () => {
     try {
@@ -105,24 +136,7 @@ export default function AccountPanel({ access, openSignal = 0 }) {
               </button>
             </>
           ) : (
-            <form onSubmit={sendLink}>
-              <div className="label-eyebrow">Sign in or create account</div>
-              <p className="mt-2 text-xs leading-relaxed text-[#475569]">Enter your email and open the secure link we send you.</p>
-              <p className="mt-2 text-xs leading-relaxed text-[#475569]"><strong>Already bought Pro?</strong> The Gumroad PDF is your start guide. Use the email from your receipt here. Pro is activated after receipt verification, usually within 24 hours.</p>
-              <label className="sr-only" htmlFor="account-email">Email address</label>
-              <input
-                id="account-email"
-                type="email"
-                required
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="coach@example.com"
-                className="mt-3 h-10 w-full border border-[#CBD5E1] px-3 text-sm outline-none focus:border-[#003366]"
-              />
-              <button disabled={sending} className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 bg-[#003366] px-3 text-xs font-bold text-white hover:bg-[#002244] disabled:opacity-60">
-                <Mail className="h-3.5 w-3.5" /> {sending ? "Sending…" : "Email me a sign-in link"}
-              </button>
-            </form>
+            <SignInForm sendMagicLink={access.sendMagicLink} />
           )}
         </div>
       )}
