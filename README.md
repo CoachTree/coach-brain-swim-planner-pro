@@ -7,6 +7,12 @@ You can generate and copy sessions without signing in.
 
 ## Try a 3,000 m freestyle session
 
+[Download the free 3,000 m deck sheet (fillable PDF)](https://github.com/CoachTree/coach-brain-swim-planner-pro/raw/refs/heads/main/Coach-Brain-3000m-Freestyle.pdf)
+
+Print one sheet per swimmer or save a local copy and open it in a PDF reader.
+Record times and strokes across all three rounds. Scan the first code to
+build another free session or the second to see Pro pricing and access details.
+
 Can your swimmers hold their pace without adding strokes? Try this set with
 an experienced squad. Count strokes over the same length of the first and
 fourth 100 in each round.
